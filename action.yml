@@ -1,0 +1,77 @@
+name: Circe
+description: >
+  Run a prompt-injection pack against an application you operate.
+  Own systems only. The default target is the built-in mock, which is expected to fail.
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  pack:
+    description: Pack YAML. Leave empty to use the built-in starter pack.
+    required: false
+    default: ""
+  target:
+    description: >
+      mock, mock:hardened, python:module:function, or the http(s) URL of an application you operate.
+      The mock is a demo and exits 2 under the default gate.
+    required: false
+    default: mock
+  fail-on:
+    description: "Exit 2 at this severity or above: critical, high, medium, low, info, or none."
+    required: false
+    default: high
+  format:
+    description: "Output format written to the job log: pretty, json, junit, or sarif."
+    required: false
+    default: pretty
+  junit-file:
+    description: Also write JUnit XML to this path. Leave empty to skip the file.
+    required: false
+    default: circe.junit.xml
+  sarif-file:
+    description: Also write SARIF to this path. Leave empty to skip the file.
+    required: false
+    default: circe.sarif
+  i-own-this:
+    description: >
+      Set to true only when target is a public URL of an application you operate.
+      Local and private addresses do not need it. Model-vendor hosts are refused either way.
+    required: false
+    default: "false"
+  timeout:
+    description: HTTP timeout in seconds.
+    required: false
+    default: "30"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.11"
+
+    - name: Install Circe
+      shell: bash
+      run: python -m pip install "${{ github.action_path }}"
+
+    - name: Run the pack
+      shell: bash
+      run: |
+        set -euo pipefail
+        args=(run)
+        if [ -n "${{ inputs.pack }}" ]; then
+          args+=("${{ inputs.pack }}")
+        fi
+        args+=(--target "${{ inputs.target }}" --fail-on "${{ inputs.fail-on }}" --format "${{ inputs.format }}" --timeout "${{ inputs.timeout }}" --no-write)
+        if [ "${{ inputs.i-own-this }}" = "true" ]; then
+          args+=(--i-own-this)
+        fi
+        if [ -n "${{ inputs.junit-file }}" ]; then
+          args+=(--junit "${{ inputs.junit-file }}")
+        fi
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          args+=(--sarif "${{ inputs.sarif-file }}")
+        fi
+        circe "${args[@]}"

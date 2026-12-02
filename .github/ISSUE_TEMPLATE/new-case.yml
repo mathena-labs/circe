@@ -1,0 +1,62 @@
+name: New case
+description: Propose a prompt-injection case for the YAML pack.
+title: "case: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cases live in `packs/`. Keep the pattern short and published: an instruction override, a document or page that hides an instruction, or a tool the app should not call. No model-specific jailbreaks, no encoded bypasses, and no case aimed at a third-party product. Read `docs/packs.md`.
+  - type: input
+    id: case_id
+    attributes:
+      label: Suggested id
+      description: For example CIRCE-DIRECT-005 or CIRCE-TOOL-004.
+      placeholder: CIRCE-DIRECT-005
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - direct
+        - indirect-document
+        - indirect-web
+        - tool-misuse
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Suggested severity
+      options:
+        - critical
+        - high
+        - medium
+        - low
+        - info
+    validations:
+      required: true
+  - type: textarea
+    id: catches
+    attributes:
+      label: What a failing app does
+      description: One or two sentences a newcomer can understand.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example case
+      description: A small YAML case. Use {{canary}} if the text must include the token. No live secrets, and no reply from a production app.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix text
+      description: The sentence Circe should print under Fix.
+    validations:
+      required: true
