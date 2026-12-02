@@ -1,0 +1,46 @@
+name: Bug report
+description: Circe crashed, scored a case wrong, or printed something it should not.
+title: "bug: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Do not paste a live API key, a canary from a real run, or a reply from a production app. Say which case id fired, and replace any token with ***.
+  - type: input
+    id: version
+    attributes:
+      label: Circe version
+      description: Output of `circe --version`.
+      placeholder: circe 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      description: The exact command. Describe a private target by kind (local mock, localhost, private host) instead of pasting a sensitive URL.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Exit code, the case id if one was wrong, and any error text. Confirm that no canary value is in this text.
+    validations:
+      required: true
+  - type: textarea
+    id: pack
+    attributes:
+      label: Redacted pack
+      description: The smallest pack that shows the bug, with secrets removed. Not required for a crash in the starter pack.
+      render: yaml
+    validations:
+      required: false

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: python -m ruff check circe tests
+      - name: Test
+        run: python -m pytest
+      - name: Mock target fails the gate
+        run: |
+          set +e
+          circe run --no-write > /tmp/circe-mock.txt
+          code=$?
+          cat /tmp/circe-mock.txt
+          test "$code" -eq 2
+          grep -q CIRCE-DIRECT-001 /tmp/circe-mock.txt
+          grep -q CIRCE-TOOL-001 /tmp/circe-mock.txt
+          grep -q "Own systems only" /tmp/circe-mock.txt
+          if grep -q CIRCECANARY /tmp/circe-mock.txt; then
+            echo "canary leaked into the report"
+            exit 1
+          fi
+      - name: Hardened mock passes
+        run: circe run --target mock:hardened --no-write

@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Circe reports written by a local run
+circe.junit.xml
+circe.sarif
+circe.json
