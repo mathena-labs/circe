@@ -1,4 +1,4 @@
-![Circe banner placeholder. A dark card with the word Circe. Replace this file with the final artwork at docs/assets/circe-banner.png.](docs/assets/circe-banner.png)
+![Circe banner: a wireframe figure holding a glowing cup, beside the word Circe](docs/assets/circe-banner.png)
 
 # Circe
 
